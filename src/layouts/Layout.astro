@@ -8,48 +8,56 @@
     <title>Astro Basics</title>
   </head>
   <body>
+    <!-- Contenido dinámico de la página -->
     <slot />
   </body>
 </html>
 
 <style is:global>
+  /* === VARIABLES CSS (Custom Properties) === */
   html,
   :root {
-    --bg: #171717;
-    --fg: #fff;
-    --menu-bg: #0f0f0f;
-    --menu-fg-secondary: #5f5f5f;
-    --hamburger-icon-border: rgba(255, 255, 255, 0.1);
+    --bg: #171717; /* Color de fondo principal (gris oscuro) */
+    --fg: #fff; /* Color de texto principal (blanco) */
+    --menu-bg: #0f0f0f; /* Color de fondo del menú (negro) */
+    --menu-fg-secondary: #5f5f5f; /* Color de texto secundario (gris) */
+    --hamburger-icon-border: rgba(255, 255, 255, 0.1); /* Borde del icono hamburguesa */
   }
 
+  /* === RESET CSS === */
   * {
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
+    box-sizing: border-box; /* Incluir padding y border en el ancho total */
   }
 
+  /* === ESTILOS BASE === */
   body {
     font-family: sans-serif;
   }
 
+  /* Todas las imágenes ocupan todo su contenedor */
   img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: cover; /* Mantener proporción y cubrir área */
   }
 
+  /* Estilo de títulos principales */
   h1 {
     font-size: 7.5rem;
     font-weight: 500;
-    letter-spacing: -0.2rem;
+    letter-spacing: -0.2rem; /* Espaciado negativo para tipografía moderna */
     line-height: 1;
   }
 
+  /* Estilo de párrafos */
   p {
     font-size: 0.95rem;
     font-weight: 500;
   }
 
+  /* Estilo de enlaces */
   a {
     text-decoration: none;
     color: var(--fg);
@@ -57,44 +65,52 @@
     font-weight: 500;
   }
 
+  /* === LAYOUT PRINCIPAL === */
+  /* Contenedor principal de la página */
   .container {
     position: relative;
-    transform: translateY(0vh);
+    transform: translateY(0vh); /* Posición inicial, se anima con GSAP */
     background-color: var(--bg);
     color: var(--fg);
   }
 
+  /* Secciones de página ocupan toda la pantalla */
   section {
     position: relative;
-    width: 100vw;
-    height: 100svh;
+    width: 100vw; /* Ancho completo de la ventana */
+    height: 100svh; /* Alto completo de la ventana (seguro para móviles) */
     padding: 2rem;
     display: flex;
     justify-content: center;
     align-items: center;
     overflow: hidden;
-    z-index: -1;
+    z-index: -1; /* Detrás del menú */
   }
 
+  /* Títulos dentro de secciones */
   section h1 {
     width: 75%;
   }
 
+  /* Imágenes en secciones con opacidad reducida */
   section img {
     opacity: 0.5;
   }
 
+  /* === NAVEGACIÓN === */
+  /* Contenedor principal de navegación (overlay completo) */
   nav {
     position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100svh;
-    pointer-events: none;
+    pointer-events: none; /* Permitir clicks solo en elementos interactivos */
     overflow: hidden;
-    z-index: 2;
+    z-index: 2; /* Encima del contenido */
   }
 
+  /* Barra superior fija con logo y menú */
   .menu-bar {
     position: fixed;
     top: 0;
@@ -104,16 +120,18 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    pointer-events: all;
+    pointer-events: all; /* Reactivar clicks en la barra */
     color: var(--menu-fg-secondary);
     z-index: 2;
   }
 
+  /* Logo del sitio */
   .menu-logo {
     width: 2rem;
     height: 2rem;
   }
 
+  /* Botón de toggle del menú */
   .menu-toggle-btn {
     display: flex;
     align-items: center;
@@ -121,16 +139,19 @@
     cursor: pointer;
   }
 
+  /* Contenedor de la etiqueta "Menu" con overflow para animación */
   .menu-toggle-label {
     overflow: hidden;
   }
 
+  /* Texto de la etiqueta con transform para animación GSAP */
   .menu-toggle-label p {
     position: relative;
     transform: translateY(0%);
-    will-change: transform;
+    will-change: transform; /* Optimización para animaciones */
   }
 
+  /* Icono hamburguesa circular */
   .menu-hamburger-icon {
     position: relative;
     width: 3rem;
@@ -143,24 +164,27 @@
     border-radius: 100%;
   }
 
+  /* Líneas del icono hamburguesa */
   .menu-hamburger-icon span {
     position: absolute;
     width: 15px;
     height: 1.25px;
     background-color: var(--fg);
-    transition: all 0.75s cubic-bezier(0.87, 0, 0.13, 1);
+    transition: all 0.75s cubic-bezier(0.87, 0, 0.13, 1); /* Transición suave */
     transform-origin: center;
     will-change: transform;
   }
 
+  /* Posición inicial de las líneas */
   .menu-hamburger-icon span:nth-child(1) {
-    transform: translateY(-3px);
+    transform: translateY(-3px); /* Línea superior */
   }
 
   .menu-hamburger-icon span:nth-child(2) {
-    transform: translateY(3px);
+    transform: translateY(3px); /* Línea inferior */
   }
 
+  /* Estado activo: líneas forman una X */
   .menu-hamburger-icon.active span:nth-child(1) {
     transform: translateY(0) rotate(45deg) scaleX(1.05);
   }
@@ -169,6 +193,8 @@
     transform: translateY(0) rotate(-45deg) scaleX(1.05);
   }
 
+  /* === OVERLAY DEL MENÚ === */
+  /* Overlay y contenido ocupan toda la pantalla */
   .menu-overlay,
   .menu-overlay-content {
 	position: fixed;
@@ -178,38 +204,45 @@
 	height: 100svh;
 	color: var(--fg);
 	overflow: hidden;
-	z-index: 1;
+	z-index: 1; /* Debajo de la barra de menú */
   }
 
+  /* Overlay con clip-path para animación de revelado */
   .menu-overlay {
 	background-color: var(--menu-bg);
-	clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%);
-	will-change: clip-path;
+	clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%); /* Inicialmente oculto */
+	will-change: clip-path; /* Optimización para animación */
   }
 
+  /* Contenido del overlay con transform para animación */
   .menu-overlay-content {
 	display: flex;
-	transform: translateY(-50%);
+	transform: translateY(-50%); /* Inicialmente fuera de vista */
 	will-change: transform;
-	pointer-events: all;
+	pointer-events: all; /* Permitir interacción con el menú */
   }
 
+  /* === CONTENIDO DEL MENÚ === */
+  /* Imagen decorativa del menú (lado izquierdo) */
   .menu-media-wrapper {
-	flex: 2;
-	opacity: 0;
+	flex: 2; /* Ocupa 2/5 del ancho */
+	opacity: 0; /* Inicialmente invisible */
 	will-change: opacity;
   }
 
+  /* Imagen con opacidad reducida */
   .menu-media-wrapper img {
 	opacity: 0.25;
   }
 
+  /* Contenedor del contenido principal del menú */
   .menu-content-wrapper {
-	flex: 3;
+	flex: 3; /* Ocupa 3/5 del ancho */
 	position: relative;
 	display: flex;
   }
 
+  /* Contenido principal centrado */
   .menu-content-main {
 	position: absolute;
 	top: 50%;
@@ -217,10 +250,12 @@
 	transform: translate(-50%, -50%);
   }
 
+  /* Pie del menú centrado */
   .menu-footer {
 	margin: 0 auto;
   }
 
+  /* Layout de columnas para contenido principal y pie */
   .menu-content-main,
   .menu-footer {
 	width: 75%;
@@ -230,56 +265,67 @@
 	gap: 2rem;
   }
 
+  /* Columnas individuales del menú */
   .menu-col {
 	display: flex;
 	flex-direction: column;
 	gap: 0.5rem;
   }
 
+  /* Proporción de columnas */
   .menu-col:nth-child(1) {
-	flex: 3;
+	flex: 3; /* Primera columna más ancha */
   }
 
   .menu-col:nth-child(2) {
-	flex: 2;
+	flex: 2; /* Segunda columna más estrecha */
   }
 
-
+  /* === TIPOGRAFÍA DEL MENÚ === */
+  /* Enlaces principales del menú */
   .menu-link a {
 	font-size: 3.5rem;
 	font-weight: 500;
 	line-height: 1.2;
   }
 
+  /* Etiquetas y texto del pie en color secundario */
   .menu-tag a,
   .menu-footer p {
 	color: var(--menu-fg-secondary);
   }
 
+  /* Clase para líneas divididas de SplitText */
   .line {
 	position: relative;
-	will-change: transform;
+	will-change: transform; /* Optimización para animaciones */
   }
 
+  /* === RESPONSIVE DESIGN === */
   @media (max-width: 1000px) {
+	/* Títulos más pequeños en móviles */
 	h1 {
 		font-size: 3rem;
 		letter-spacing: -0.05rem;
 	}
 
+	/* Títulos ocupan todo el ancho en móviles */
 	section h1 {
 		width: 100%;
 	}
 
+	/* Ocultar imagen del menú en pantallas pequeñas */
 	.menu-media-wrapper {
 		display: none;
 	}
 
+	/* Contenido del menú ocupa todo el ancho */
 	.menu-content-main,
 	.menu-footer {
 		width: 100%;
 	}
 
+	/* Layout vertical en móviles */
 	.menu-content-main {
 		top: 50%;
 		flex-direction: column;
@@ -287,6 +333,7 @@
 		gap: 5rem;
 	}
 
+	/* Ajustar tamaños de texto para móviles */
 	.menu-link a {
 		font-size: 3rem;
 	}

@@ -1,25 +1,37 @@
+<!-- Navegación principal del sitio -->
 <nav>
+  <!-- Barra superior fija con logo y botón de menú -->
   <div class="menu-bar">
+    <!-- Logo del sitio -->
     <div class="menu-logo">
       <a href="#"><img src="/src/img/unity.png" alt="Logo" /></a>
     </div>
+    <!-- Botón para abrir/cerrar el menú -->
     <div class="menu-toggle-btn">
+      <!-- Etiqueta de texto del botón -->
       <div class="menu-toggle-label">
         <p>Menu</p>
       </div>
+      <!-- Icono hamburguesa animado -->
       <div class="menu-hamburger-icon">
-        <span></span>
-        <span></span>
+        <span></span> <!-- Primera línea del icono -->
+        <span></span> <!-- Segunda línea del icono -->
       </div>
     </div>
   </div>
+  
+  <!-- Overlay del menú desplegable -->
   <div class="menu-overlay">
     <div class="menu-overlay-content">
+      <!-- Imagen decorativa del menú -->
       <div class="menu-media-wrapper">
         <img src="src/img/img-4.jpg" alt="" />
       </div>
+      
+      <!-- Contenido principal del menú -->
       <div class="menu-content-wrapper">
         <div class="menu-content-main">
+          <!-- Primera columna: Enlaces principales -->
           <div class="menu-col">
             <div class="menu-link"><a href="">Index</a></div>
             <div class="menu-link"><a href="">Portfolio</a></div>
@@ -27,12 +39,15 @@
             <div class="menu-link"><a href="">Journal</a></div>
             <div class="menu-link"><a href="">Connect</a></div>
           </div>
+          <!-- Segunda columna: Etiquetas/categorías -->
           <div class="menu-col">
             <div class="menu-tag"><a href="">Web Animations</a></div>
             <div class="menu-tag"><a href="">Interactive Media</a></div>
             <div class="menu-tag"><a href="">Motion Craft</a></div>
           </div>
         </div>
+        
+        <!-- Pie del menú con información adicional -->
         <div class="menu-footer">
           <div class="menu-col">
             <p>Baja California, México</p>
@@ -46,28 +61,37 @@
     </div>
   </div>
 </nav>
+<!-- Contenido principal de la página -->
 <div class="container">
+  <!-- Sección hero con título principal -->
   <section class="hero">
     <h1>Modern design system made that looks timeless</h1>
   </section>
+  <!-- Sección banner con imagen destacada -->
   <section class="banner">
     <img src="/src/img/hero.jpg" alt="" />
   </section>
+  <!-- Sección final con llamada a la acción -->
   <section class="outro">
     <h1>Let's build something quietly iconic</h1>
   </section>
 </div>
 
 <script>
+    // Importaciones de librerías para animaciones y scroll suave
     import { gsap } from 'gsap';
     import {CustomEase} from 'gsap/CustomEase';
     import { SplitText } from 'gsap/SplitText';
     import Lenis from "Lenis";
 
+    // Ejecutar cuando el DOM esté completamente cargado
     document.addEventListener("DOMContentLoaded", () => {
+        // Registrar plugins de GSAP
         gsap.registerPlugin(CustomEase, SplitText);
+        // Crear easing personalizado con curva específica
         CustomEase.create("hop", ".87, 0, .13, 1");
 
+        // Inicializar scroll suave con Lenis
         const lenis = new Lenis();
         function raf(time: number) {
             lenis.raf(time);
@@ -75,28 +99,34 @@
         }
         requestAnimationFrame(raf);
 
+        // Obtener contenedores de texto del menú
         const textContainers = document.querySelectorAll(".menu-col");
-        let splitTextByContainer = [];
+        let splitTextByContainer: any[] = []; // Array para almacenar textos divididos por contenedor
 
+        // Procesar cada contenedor de texto
         textContainers.forEach((container) => {
+            // Obtener elementos de texto (enlaces y párrafos)
             const textElements = container.querySelectorAll("a, p");
-            let containerSplits: any[] = [];
+            let containerSplits: any[] = []; // Array para almacenar divisiones de este contenedor
 
-
+            // Dividir cada elemento de texto en líneas para animación
             textElements.forEach((element) => {
                 const split = SplitText.create(element, {
-                    type: "lines",
-                    mask: "lines",
-                    linesClass: "line",
+                    type: "lines", // Dividir por líneas
+                    mask: "lines", // Enmascarar cada línea
+                    linesClass: "line", // Clase CSS para cada línea
                 });
                 containerSplits.push(split);
 
+                // Posicionar líneas fuera de vista inicialmente (arriba)
                 gsap.set(split.lines, { y: "-110%" });
             });
 
+            // Guardar las divisiones de este contenedor
             splitTextByContainer.push(containerSplits);
         });
 
+        // Obtener elementos del DOM para la interacción
         const container = document.querySelector(".container");
         const menuToggleBtn = document.querySelector(".menu-toggle-btn");
         const menuOverlay = document.querySelector(".menu-overlay");
@@ -106,39 +136,50 @@
         const menuToggleLabel = document.querySelector(".menu-toggle-label p");
         const HamburgerIcon = document.querySelector(".menu-hamburger-icon");
 
+        // Variables de estado del menú
+        let isMenuOpen = false; // Estado del menú (abierto/cerrado)
+        let isAnimating = false; // Prevenir clicks durante animaciones
 
-        let isMenuOpen = false;
-        let isAnimating = false;
-
+        // Event listener para el botón del menú
         menuToggleBtn?.addEventListener("click", () => {
+            // Prevenir interacción durante animaciones
             if (isAnimating) return;
 
+            // ABRIR MENÚ
             if (!isMenuOpen) {
                 isAnimating = true;
 
+                // Detener el scroll suave
                 lenis.stop();
 
+                // Crear timeline de animación para abrir
                 const tl = gsap.timeline();
 
+                // Animar etiqueta del botón hacia arriba
                 tl.to(menuToggleLabel, {
                     y: "-110%",
                     duration: 1,
                     ease: "hop",
-                }).to(container, {
+                })
+                // Mover contenido principal hacia abajo
+                .to(container, {
                     y: "100svh",
                     duration: 1,
                     ease: "hop"
-                }, "<")
+                }, "<") // Ejecutar al mismo tiempo
+                // Revelar overlay del menú con clip-path
                 .to(menuOverlay, {
                     clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
                     duration: 1,
                     ease: "hop",
                 }, "<")
+                // Animar contenido del overlay hacia posición normal
                 .to(menuOverlayContainer, {
                     yPercent: 0,
                     duration: 1,
                     ease: "hop",
                 }, "<")
+                // Fade in de la imagen del menú
                 .to(menuMediaWrapper, {
                     opacity: 1,
                     duration: 0.75,
@@ -146,65 +187,85 @@
                     delay: 0.5,
                 }, "<");
 
+                // Animar texto del menú línea por línea
                 splitTextByContainer.forEach((containerSplits) => {
-                    const copyLines = containerSplits.flatMap((split) => split.lines);
+                    const copyLines = containerSplits.flatMap((split: any) => split.lines);
                     tl.to(
                         copyLines,
                         {
-                            y: "0%",
+                            y: "0%", // Traer líneas a posición visible
                             duration: 2,
                             ease: "hop",
-                            stagger: -0.075,
+                            stagger: -0.075, // Stagger negativo para efecto cascada
                         },
-                        -0.15
+                        -0.15 // Iniciar un poco antes
                     );
                 });
 
+                // Activar estado visual del icono hamburguesa
                 HamburgerIcon?.classList.add("active");
 
+                // Callback cuando termine la animación
                 tl.call(() => {
                     isAnimating = false;
                 });
 
-                isMenuOpen =true;
-            } else {
+                isMenuOpen = true;
+            } 
+            // CERRAR MENÚ
+            else {
                 isAnimating = true;
 
+                // Desactivar estado visual del icono hamburguesa
                 HamburgerIcon?.classList.remove("active");
+                // Crear timeline de animación para cerrar
                 const tl = gsap.timeline();
 
+                // Restaurar posición del contenido principal
                 tl.to(container, {
                     y: "0svh",
                     duration: 1,
                     ease: "hop",
-                }).to(menuOverlay, {
+                })
+                // Ocultar overlay con clip-path
+                .to(menuOverlay, {
                     clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)",
                     duration: 1,
                     ease: "hop",
-                }, "<").to(menuOverlayContainer, {
+                }, "<")
+                // Mover contenido del overlay fuera de vista
+                .to(menuOverlayContainer, {
                     yPercent: -50,
                     duration: 1,
                     ease: "hop",
-                }, "<").to(menuToggleLabel, {
+                }, "<")
+                // Restaurar etiqueta del botón
+                .to(menuToggleLabel, {
                     y: "0%",
                     duration: 1,
                     ease: "hop",
-                }, "<").to(copyContainers, {
+                }, "<")
+                // Fade out de los contenedores durante el cierre
+                .to(copyContainers, {
                     opacity: 0.25,
                     duration: 1,
                     ease: "hop",
                 }, "<");
 
+                // Callback al final de la animación de cierre
                 tl.call(() => {
+                    // Resetear posiciones del texto para la próxima apertura
                     splitTextByContainer.forEach((containerSplits) => {
-                        const copyLines = containerSplits.flatMap((split) => split.lines);
+                        const copyLines = containerSplits.flatMap((split: any) => split.lines);
                         gsap.set(copyLines, { y: "-110%" });
                     });
 
+                    // Resetear estados visuales
                     gsap.set(copyContainers, { opacity: 1 });
                     gsap.set(menuMediaWrapper, { opacity: 0 });
 
                     isAnimating = false;
+                    // Reactivar scroll suave
                     lenis.start();
                 });
 
